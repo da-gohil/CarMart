@@ -33,7 +33,7 @@ These are out of scope, not deferred work: payments and online reservation depos
 flowchart LR
   B[Browser<br/>Angular SPA] -->|HTTPS| N[nginx<br/>static SPA + reverse proxy]
   N -->|/api/*| A[Spring Boot API<br/>Java 21]
-  N -->|/media/*| M[(MinIO<br/>photos bucket)]
+  N -->|/media/*| M[(SeaweedFS S3<br/>photos bucket)]
   A -->|JPA / Flyway| P[(PostgreSQL<br/>source of truth)]
   A -->|index + query| E[(Elasticsearch<br/>listings index)]
   A -->|sessions, cache,<br/>rate limits| R[(Redis)]
@@ -121,7 +121,7 @@ Every list endpoint is paginated (`page`, `size` ≤ 50) and returns `{content, 
 
 ## 8. Media
 
-Uploads are validated by magic bytes (not just the extension) and decoded with ImageIO; anything that does not decode as an image is rejected. Two JPEG renditions are stored: **thumb** (640 px wide, for cards) and **large** (1600 px wide, for the gallery). They go to the MinIO bucket `listing-photos` under `listings/{id}/{uuid}-{size}.jpg`. The bucket allows public **read** only, and nginx serves it at `/media/`. EXIF metadata is dropped because the image is re-encoded. Seed photos are placeholder images the seeder generates itself (a gradient plus the car's name), not photos taken from anywhere.
+Uploads are JPEG or PNG, validated by magic bytes (not just the extension) and decoded with ImageIO; anything that does not decode as an image is rejected. Two JPEG renditions are stored: **thumb** (640 px wide, for cards) and **large** (1600 px wide, for the gallery). They go to the S3 bucket `listing-photos` under `listings/{id}/{uuid}-{size}.jpg`. The bucket allows public **read** only, and nginx serves it at `/media/`. EXIF metadata is dropped because the image is re-encoded. Seed photos are placeholder images the seeder generates itself (a car silhouette drawn in the listing's colour, plus an interior view), not photos taken from anywhere.
 
 ## 9. Security
 
@@ -138,7 +138,7 @@ Angular 22 with standalone components, signals, strict TypeScript, and lazy-load
 ## 12. Testing
 
 - **Unit tests** (JUnit 5 + Mockito): commission maths, listing state transitions, building the search query, the rate limiter, the image service.
-- **Integration tests** (Testcontainers: Postgres, Elasticsearch, Redis, MinIO): a create → approve → searchable flow through the outbox, facets, the session login and CSRF flow, inquiry → sell → commission.
+- **Integration tests** (Testcontainers: Postgres, Elasticsearch, Redis, SeaweedFS): a create → approve → searchable flow through the outbox, facets, the session login and CSRF flow, inquiry → sell → commission.
 - **Angular component tests**: the listing card, the filter panel ↔ URL sync, the payment calculator.
 - **Playwright end-to-end** against the composed stack: browse → filter → detail → send an inquiry.
 - **CI** (GitHub Actions): backend `mvn verify`, frontend lint, test and build, then `docker compose up` and Playwright.
@@ -154,4 +154,5 @@ Angular 22 with standalone components, signals, strict TypeScript, and lazy-load
 | Rate limiting | Redis INCR counter | Bucket4j: an extra dependency for about 20 lines of code. In-memory limits: break with more than one instance |
 | Image variants | Created on upload | On the fly (imgproxy): one more service to run. Two fixed sizes cover cards and the gallery |
 | Pagination | Numbered pages, page number in the URL | "Load more" or infinite scroll (the reference): the position is lost on reload or share, and the footer is hard to reach by keyboard |
+| Object storage | SeaweedFS (S3 API) | MinIO, as the brief suggested: its images are no longer published (Docker Hub repository removed, quay.io requires auth as of 2026-12). The `bitnamilegacy` image is unmaintained. The app speaks plain S3 (AWS SDK v2, path-style), so any S3-compatible store, including AWS S3, is a config change |
 | Topology | Modular monolith | Microservices: no team or scale reason for them |
