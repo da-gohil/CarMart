@@ -35,7 +35,8 @@ import { ListingPhoto } from '../../core/models';
     .stage { position: relative; aspect-ratio: 16 / 10; background: #e9eaee; border-radius: var(--radius); overflow: hidden; }
     .stage img, .none { width: 100%; height: 100%; object-fit: cover; }
     /* Sold cars: keep the Sold notice above the fold on laptop screens. */
-    :host-context(.sold) .stage { max-height: 35vh; }
+    :host-context(.sold) .stage { max-height: 35vh; margin-inline: auto; }
+    :host-context(.sold) .thumbs { justify-content: safe center; }
     .none { display: grid; place-items: center; color: var(--muted); }
     .nav { position: absolute; top: 50%; translate: 0 -50%; width: 44px; height: 44px; border-radius: 50%; border: 0;
       background: rgb(0 0 0 / 55%); color: #fff; font-size: 1.6rem; cursor: pointer; }
