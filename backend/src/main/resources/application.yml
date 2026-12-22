@@ -1,0 +1,95 @@
+spring:
+  application:
+    name: carmart-api
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/carmart}
+    username: ${DB_USER:carmart}
+    password: ${DB_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  flyway:
+    enabled: true
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+  elasticsearch:
+    uris: ${ELASTIC_URL:http://localhost:9200}
+  session:
+    timeout: 7d
+    redis:
+      namespace: carmart:session
+  cache:
+    type: redis
+    redis:
+      time-to-live: 10m
+      key-prefix: "carmart:cache:"
+  mail:
+    host: ${SMTP_HOST:localhost}
+    port: ${SMTP_PORT:1025}
+    username: ${SMTP_USER:}
+    password: ${SMTP_PASSWORD:}
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 12MB
+  mvc:
+    problemdetails:
+      enabled: true
+
+server:
+  port: 8080
+  shutdown: graceful
+  forward-headers-strategy: framework
+  servlet:
+    session:
+      cookie:
+        name: CARMART_SESSION
+        http-only: true
+        same-site: lax
+        secure: ${COOKIE_SECURE:false}
+
+logging:
+  structured:
+    format:
+      console: ${LOG_FORMAT:ecs}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+      group:
+        readiness:
+          include: readinessState,db,redis,elasticsearch
+
+springdoc:
+  api-docs:
+    path: /api/docs
+  swagger-ui:
+    path: /api/docs/ui
+
+app:
+  cors-origins: ${CORS_ORIGINS:http://localhost:4200}
+  public-base-url: ${PUBLIC_BASE_URL:http://localhost:8081}
+  mail-from: ${MAIL_FROM:CarMart <no-reply@carmart.local>}
+  staff-notify-email: ${STAFF_NOTIFY_EMAIL:sales@carmart.local}
+  seed: ${SEED_DEMO_DATA:true}
+  storage:
+    endpoint: ${S3_ENDPOINT:http://localhost:9000}
+    bucket: ${S3_BUCKET:listing-photos}
+    access-key: ${S3_ACCESS_KEY:}
+    secret-key: ${S3_SECRET_KEY:}
