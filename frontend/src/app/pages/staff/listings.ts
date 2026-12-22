@@ -1,7 +1,7 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
-import { formatPrice, label, problemMessage } from '../../core/format';
+import { formatDate, formatPrice, label, problemMessage } from '../../core/format';
 import { Page } from '../../core/models';
 import { LISTING_STATUSES, ListingApi, StaffListingRow, statusBadge } from './listing-api';
 import { StaffNav } from './staff-nav';
@@ -51,7 +51,7 @@ import { StaffNav } from './staff-nav';
                   <td><span class="badge {{ badge(row.status) }}">{{ label(row.status) }}</span></td>
                   <td>{{ formatPrice(row.price) }}</td>
                   <td>{{ row.photoCount }}</td>
-                  <td>{{ row.updatedAt.slice(0, 10) }}</td>
+                  <td>{{ formatDate(row.updatedAt) }}</td>
                   <td class="actions">
                     <a class="btn btn-sm" [routerLink]="['/staff/listings', row.id, 'edit']">Edit <span class="sr-only">{{ row.title }}</span></a>
                     <a class="btn btn-sm" [routerLink]="['/cars', row.id]">View <span class="sr-only">{{ row.title }}</span></a>
@@ -79,6 +79,7 @@ export class StaffListingsPage implements OnInit {
   protected readonly statuses = LISTING_STATUSES;
   protected readonly label = label;
   protected readonly formatPrice = formatPrice;
+  protected readonly formatDate = formatDate;
   protected readonly badge = statusBadge;
   protected readonly status = signal('');
   protected readonly mine = signal(false);

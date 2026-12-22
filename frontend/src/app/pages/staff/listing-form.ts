@@ -68,7 +68,7 @@ interface Upload { name: string; state: 'waiting' | 'uploading' | 'done' | 'erro
       @if (view(); as v) {
         <p>
           <span class="badge {{ badge(v.listing.status) }}">{{ label(v.listing.status) }}</span>
-          <a [routerLink]="['/cars', v.listing.id]">Preview</a>
+          <a class="preview" [routerLink]="['/cars', v.listing.id]">Preview</a>
         </p>
         @if (v.listing.status === 'REJECTED' && v.rejectionReason) {
           <p class="alert">Rejected: {{ v.rejectionReason }}</p>
@@ -155,7 +155,8 @@ interface Upload { name: string; state: 'waiting' | 'uploading' | 'done' | 'erro
     </section>
   `,
   styles: `
-    .grid { display: grid; gap: 0 1rem; grid-template-columns: 1fr; }
+    .grid { display: grid; gap: 0 1rem; grid-template-columns: 1fr; align-items: start; }
+    .preview { margin-left: .5rem; }
     @media (min-width: 720px) { .grid { grid-template-columns: repeat(2, 1fr); } .wide { grid-column: 1 / -1; } }
     @media (min-width: 1024px) { .grid { grid-template-columns: repeat(3, 1fr); } }
     .alert .btn { margin-left: .75rem; }

@@ -1,7 +1,7 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { formatPrice, label, problemMessage } from '../../core/format';
+import { formatDate, formatPrice, label, problemMessage } from '../../core/format';
 import { Page } from '../../core/models';
 import { LISTING_STATUSES, StaffListingRow, statusBadge } from '../staff/listing-api';
 import { AdminApi } from './admin-api';
@@ -38,7 +38,7 @@ import { AdminNav } from './admin-nav';
                 <h2><a [routerLink]="['/cars', row.id]">{{ row.title }}</a></h2>
                 <p class="muted">
                   <span class="badge {{ badge(row.status) }}">{{ label(row.status) }}</span>
-                  {{ formatPrice(row.price) }} · {{ row.photoCount }} photos · by {{ row.createdBy ?? 'Unknown' }} · {{ row.updatedAt.slice(0, 10) }}
+                  {{ formatPrice(row.price) }} · {{ row.photoCount }} photos · by {{ row.createdBy ?? 'Unknown' }} · {{ formatDate(row.updatedAt) }}
                 </p>
                 @if (row.rejectionReason) { <p class="reason">Rejected: {{ row.rejectionReason }}</p> }
                 @if (rejecting() === row.id) {
@@ -101,6 +101,7 @@ export class ModerationPage implements OnInit {
   protected readonly statuses = LISTING_STATUSES;
   protected readonly label = label;
   protected readonly formatPrice = formatPrice;
+  protected readonly formatDate = formatDate;
   protected readonly badge = statusBadge;
   protected readonly status = signal('PENDING');
   protected readonly data = signal<Page<StaffListingRow> | null>(null);
