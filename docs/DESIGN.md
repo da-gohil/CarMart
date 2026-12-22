@@ -95,7 +95,7 @@ Every list endpoint is paginated (`page`, `size` ≤ 50) and returns `{content, 
 | `GET/POST/DELETE /me/saved-searches[/{id}]` | customer | Saved searches |
 | `GET /me/inquiries` | customer | The customer's inquiries with replies |
 | `POST /staff/listings`, `PUT /staff/listings/{id}`, `GET /staff/listings?mine=` | agent, admin | Create and edit listings (an agent's edit sends the listing back to PENDING) |
-| `POST /staff/listings/{id}/photos` (multipart), `DELETE /staff/listings/{id}/photos/{photoId}` | agent, admin | Photos (JPEG/PNG/WebP, ≤ 10 MB, max 20) |
+| `POST /staff/listings/{id}/photos` (multipart), `DELETE /staff/listings/{id}/photos/{photoId}` | agent, admin | Photos (JPEG or PNG, ≤ 10 MB, max 20) |
 | `GET /staff/inquiries?status=&scope=mine\|unassigned\|all` | agent, admin | Inquiry queue |
 | `POST /staff/inquiries/{id}/claim`, `POST …/replies`, `POST …/status`, `POST …/sell {salePrice}` | agent (assignee), admin | Work an inquiry; `sell` creates the sale and commission and marks the listing SOLD |
 | `GET /staff/sales/mine` | agent | Sales and commission totals |

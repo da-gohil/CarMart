@@ -27,6 +27,8 @@ spring:
     timeout: 7d
     redis:
       namespace: carmart:session
+      # indexed: lets admins find and delete a disabled user's sessions (FindByIndexNameSessionRepository)
+      repository-type: indexed
   cache:
     type: redis
     redis:

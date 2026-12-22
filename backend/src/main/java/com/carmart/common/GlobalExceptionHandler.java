@@ -41,6 +41,13 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, "The request conflicts with existing data");
     }
 
+    @ExceptionHandler({co.elastic.clients.elasticsearch._types.ElasticsearchException.class, java.io.IOException.class,
+            co.elastic.clients.transport.TransportException.class, java.io.UncheckedIOException.class})
+    ProblemDetail searchDown(Exception ex) {
+        logger.warn("Search backend error", ex);
+        return ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE, "Search is temporarily unavailable");
+    }
+
     @ExceptionHandler(OptimisticLockingFailureException.class)
     ProblemDetail stale(OptimisticLockingFailureException ex) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, "This record was changed by someone else; reload and try again");

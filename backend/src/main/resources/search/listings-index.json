@@ -1,0 +1,35 @@
+{
+  "settings": {
+    "number_of_shards": 1,
+    "number_of_replicas": 0,
+    "analysis": {
+      "normalizer": { "lc": { "type": "custom", "filter": ["lowercase", "asciifolding"] } }
+    }
+  },
+  "mappings": {
+    "dynamic": "strict",
+    "properties": {
+      "id": { "type": "long" },
+      "title": { "type": "text", "analyzer": "english" },
+      "make": { "type": "keyword", "fields": { "text": { "type": "text" } } },
+      "model": { "type": "keyword", "fields": { "text": { "type": "text" } } },
+      "trim": { "type": "text" },
+      "bodyType": { "type": "keyword" },
+      "fuel": { "type": "keyword" },
+      "transmission": { "type": "keyword" },
+      "drivetrain": { "type": "keyword" },
+      "condition": { "type": "keyword" },
+      "exteriorColor": { "type": "keyword", "normalizer": "lc" },
+      "description": { "type": "text", "analyzer": "english" },
+      "features": { "type": "text", "analyzer": "english" },
+      "year": { "type": "short" },
+      "mileage": { "type": "integer" },
+      "price": { "type": "integer" },
+      "state": { "type": "keyword" },
+      "city": { "type": "keyword", "index": false },
+      "status": { "type": "keyword" },
+      "photos": { "type": "keyword", "index": false },
+      "publishedAt": { "type": "date" }
+    }
+  }
+}
