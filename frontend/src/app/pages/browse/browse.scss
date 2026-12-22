@@ -1,0 +1,26 @@
+.head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1rem; }
+.count { margin: 0; color: var(--muted); }
+.search { display: flex; gap: .5rem; margin: .75rem 0 1rem; }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-bottom: 1rem; }
+.sort { display: flex; align-items: center; gap: .5rem; margin-left: auto;
+  label { font-weight: 600; white-space: nowrap; }
+  select { width: auto; } }
+.active { display: flex; flex-wrap: wrap; gap: .4rem; list-style: none; padding: 0; margin: 0 0 1rem; }
+.layout { display: grid; gap: 1.5rem; }
+.grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); list-style: none; padding: 0; margin: 0; }
+.sk { height: 340px; }
+fieldset { border: 0; padding: 0; margin: 0 0 1.1rem; min-width: 0; }
+legend { font-weight: 700; margin-bottom: .45rem; padding: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: .35rem; }
+.chip .n { margin-left: .35rem; opacity: .65; font-size: .8rem; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; .field { margin: 0; } }
+aside h2 { font-size: 1.1rem; }
+.drawer { width: min(440px, 100%); max-width: 100%; height: 100%; max-height: 100%; margin: 0 0 0 auto; padding: 1rem 1.25rem;
+  border: 0; background: var(--surface);
+  &::backdrop { background: rgb(0 0 0 / 45%); } }
+.drawer-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; h2 { margin: 0; } }
+.done { width: 100%; position: sticky; bottom: 0; }
+@media (min-width: 1024px) {
+  .layout { grid-template-columns: 300px 1fr; align-items: start; }
+  aside { position: sticky; top: 80px; max-height: calc(100vh - 96px); overflow-y: auto; }
+}
