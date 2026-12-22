@@ -2,13 +2,14 @@ import { Component, computed, effect, inject, input, signal } from '@angular/cor
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
-import { formatPrice, label, problemMessage } from '../../core/format';
+import { formatDate, formatMoney, formatPrice, label, problemMessage } from '../../core/format';
 import { InquiryApi } from './inquiry-api';
-import { InquiryDetail, SaleItem, commissionPreview, formatDate, formatMoney, formatRate, statusClass } from './inquiry.models';
+import { InquiryDetail, SaleItem, commissionPreview, formatRate, statusClass } from './inquiry.models';
+import { StaffNav } from './staff-nav';
 
 @Component({
   selector: 'app-inquiry-detail',
-  imports: [RouterLink, FormsModule],
+  imports: [RouterLink, FormsModule, StaffNav],
   styles: `
     .grid { display: grid; gap: 1rem; }
     @media (min-width: 900px) { .grid { grid-template-columns: 2fr 1fr; align-items: start; } }
@@ -23,6 +24,7 @@ import { InquiryDetail, SaleItem, commissionPreview, formatDate, formatMoney, fo
   `,
   template: `
     <section class="container page">
+      <app-staff-nav />
       <p><a routerLink="/staff/inquiries">← All inquiries</a></p>
       @if (loading()) {
         <p class="state" role="status">Loading inquiry…</p>

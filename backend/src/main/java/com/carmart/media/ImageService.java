@@ -28,8 +28,7 @@ public class ImageService {
         if (!looksLikeImage(upload)) {
             throw new ResponseStatusException(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Only JPEG or PNG images are accepted");
         }
-        BufferedImage src = decode(upload);
-        return new Renditions(toJpeg(scale(src, THUMB_WIDTH), 0.8f), toJpeg(scale(src, LARGE_WIDTH), 0.85f));
+        return process(decode(upload));
     }
 
     public Renditions process(BufferedImage src) {

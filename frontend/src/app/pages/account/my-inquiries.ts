@@ -1,13 +1,14 @@
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Page } from '../../core/models';
-import { label, problemMessage } from '../../core/format';
+import { formatDate, label, problemMessage } from '../../core/format';
 import { InquiryApi } from '../staff/inquiry-api';
-import { MyInquiry, formatDate, statusClass } from '../staff/inquiry.models';
+import { MyInquiry, statusClass } from '../staff/inquiry.models';
+import { AccountNav } from './account-nav';
 
 @Component({
   selector: 'app-my-inquiries',
-  imports: [RouterLink],
+  imports: [RouterLink, AccountNav],
   styles: `
     .list { display: grid; gap: 1rem; padding: 0; list-style: none; }
     .head { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: space-between; }
@@ -18,6 +19,7 @@ import { MyInquiry, formatDate, statusClass } from '../staff/inquiry.models';
   `,
   template: `
     <section class="container page">
+      <app-account-nav />
       <h1>My inquiries</h1>
       @if (loading()) {
         <p class="state" role="status">Loading your inquiries…</p>

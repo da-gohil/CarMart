@@ -8,10 +8,8 @@ import {
   BODY_TYPES, CONDITIONS, DRIVETRAINS, FUELS, ListingApi, ListingFormBody, StaffListingView, TRANSMISSIONS, statusBadge,
 } from './listing-api';
 import { StaffNav } from './staff-nav';
+import { US_STATES } from '../../shared/us-states';
 
-const US_STATES = ['AL', 'AK', 'AZ', 'AR', 'CA', 'CO', 'CT', 'DE', 'DC', 'FL', 'GA', 'HI', 'ID', 'IL', 'IN', 'IA', 'KS',
-  'KY', 'LA', 'ME', 'MD', 'MA', 'MI', 'MN', 'MS', 'MO', 'MT', 'NE', 'NV', 'NH', 'NJ', 'NM', 'NY', 'NC', 'ND', 'OH', 'OK',
-  'OR', 'PA', 'RI', 'SC', 'SD', 'TN', 'TX', 'UT', 'VT', 'VA', 'WA', 'WV', 'WI', 'WY'];
 const MAX_YEAR = new Date().getFullYear() + 1;
 
 export const splitFeatures = (text: string): string[] =>
@@ -51,7 +49,7 @@ const FIELDS: FieldDef[] = [
   { name: 'seats', label: 'Seats', kind: 'number' },
   { name: 'owners', label: 'Previous owners', kind: 'number' },
   { name: 'accidentFree', label: 'Accident history', kind: 'select', options: ['true', 'false'] },
-  { name: 'state', label: 'State', kind: 'select', options: US_STATES },
+  { name: 'state', label: 'State', kind: 'select', options: US_STATES.map(([code]) => code) },
   { name: 'city', label: 'City', kind: 'text' },
   { name: 'description', label: 'Description', kind: 'textarea', wide: true },
   { name: 'features', label: 'Features', kind: 'textarea', wide: true, hint: 'One per line or comma separated; up to 40' },

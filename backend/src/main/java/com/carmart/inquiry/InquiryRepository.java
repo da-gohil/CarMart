@@ -32,7 +32,8 @@ public interface InquiryRepository extends JpaRepository<Inquiry, Long> {
 
     /** Conditional update so two agents can never both claim the same inquiry. */
     @Modifying(clearAutomatically = true)
-    @Query("update Inquiry i set i.agent = :agent, i.updatedAt = :now where i.id = :id and i.agent is null")
+    @Query("update Inquiry i set i.agent = :agent, i.updatedAt = :now where i.id = :id and i.agent is null"
+            + " and i.status in (com.carmart.inquiry.InquiryStatus.NEW, com.carmart.inquiry.InquiryStatus.CONTACTED)")
     int claim(long id, User agent, Instant now);
 
     @Modifying(flushAutomatically = true)

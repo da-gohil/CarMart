@@ -3,6 +3,11 @@ const num = new Intl.NumberFormat('en-US');
 
 export const formatPrice = (p: number | null | undefined): string => (p == null ? 'Call for price' : usd.format(p));
 export const formatMiles = (m: number): string => `${num.format(m)} mi`;
+const usdCents = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+/** Dollars and cents, for commissions. */
+export const formatMoney = (n: number): string => usdCents.format(n);
+export const formatDate = (iso: string): string =>
+  new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 
 const LABELS: Record<string, string> = {
   SUV: 'SUV', FWD: 'FWD', RWD: 'RWD', AWD: 'AWD', FOUR_WD: '4WD', PLUG_IN_HYBRID: 'Plug-in hybrid',

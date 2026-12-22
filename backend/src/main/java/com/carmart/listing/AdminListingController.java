@@ -31,7 +31,12 @@ public class AdminListingController {
     }
 
     @PostMapping("/{id}/approve")
-    public StaffListingView approve(@PathVariable long id) { return service.approve(id); }
+    public StaffListingView approve(@PathVariable long id, @Valid @RequestBody ApproveRequest body) {
+        return service.approve(id, body.version());
+    }
+
+    /** The version the admin reviewed, so a later agent edit can't be published unseen. */
+    public record ApproveRequest(@jakarta.validation.constraints.NotNull Integer version) {}
 
     @PostMapping("/{id}/reject")
     public StaffListingView reject(@PathVariable long id, @Valid @RequestBody RejectRequest body) {

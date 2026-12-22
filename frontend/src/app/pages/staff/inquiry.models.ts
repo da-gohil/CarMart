@@ -73,11 +73,7 @@ export const commissionPreview = (price: number, rate: number | null): number =>
   return Math.round((price * rateUnits) / 100) / 100;
 };
 
-const usdCents = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
-export const formatMoney = (n: number): string => usdCents.format(n);
 export const formatRate = (r: number | null): string => `${((r ?? 0) * 100).toFixed(2)}%`;
-export const formatDate = (iso: string): string =>
-  new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 
 export const statusClass = (s: InquiryStatus): string =>
   ({ NEW: 'badge-accent', CONTACTED: 'badge-warn', SOLD: 'badge-ok', CLOSED: '' })[s];

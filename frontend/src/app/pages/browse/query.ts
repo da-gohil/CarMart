@@ -39,7 +39,7 @@ const toInt = (v: string | null): number | null => {
 
 export function fromParams(p: ParamMap): Criteria {
   const c = emptyCriteria();
-  c.q = (p.get('q') ?? '').trim();
+  c.q = p.get('q') ?? ''; // kept as typed; trimmed in toApiParams
   const state = p.get('state') ?? '';
   c.state = /^[A-Z]{2}$/.test(state) ? state : '';
   const sort = p.get('sort') ?? '';
@@ -63,7 +63,7 @@ export function toParams(c: Criteria): Params {
 }
 
 export function toApiParams(c: Criteria): Params {
-  const { page, ...rest } = toParams(c);
+  const { page, ...rest } = toParams({ ...c, q: c.q.trim() });
   return { ...rest, page: c.page - 1, size: PAGE_SIZE };
 }
 
@@ -88,7 +88,7 @@ const NUMBER_TEXT: Record<NumberKey, (n: number) => string> = {
 
 export function activeFilters(c: Criteria): ActiveFilter[] {
   const out: ActiveFilter[] = [];
-  if (c.q) out.push({ key: 'q', value: c.q, text: `“${c.q}”` });
+  if (c.q.trim()) out.push({ key: 'q', value: c.q, text: `“${c.q.trim()}”` });
   // Makes and models are proper names (BMW, CR-V); the other facets are enum constants.
   for (const k of MULTI) for (const v of c[k]) out.push({ key: k, value: v, text: k === 'make' || k === 'model' ? v : label(v) });
   for (const k of NUMBERS) {

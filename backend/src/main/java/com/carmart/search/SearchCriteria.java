@@ -27,6 +27,12 @@ public record SearchCriteria(
         @Min(0) @Max(400) Integer page,
         @Min(1) @Max(50) Integer size) {
 
+    /** Elasticsearch refuses from + size beyond 10,000 hits (index.max_result_window). */
+    @jakarta.validation.constraints.AssertTrue(message = "page is too deep; narrow the search with filters")
+    public boolean isWithinResultWindow() {
+        return (pageOrDefault() + 1) * sizeOrDefault() <= 10_000;
+    }
+
     public int pageOrDefault() { return page == null ? 0 : page; }
     public int sizeOrDefault() { return size == null ? 24 : size; }
     public String sortOrDefault() { return sort == null ? "relevance" : sort; }

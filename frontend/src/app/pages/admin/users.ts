@@ -100,19 +100,22 @@ export class UsersPage implements OnInit {
   protected readonly data = signal<Page<AdminUser> | null>(null);
   protected readonly drafts = signal<Record<number, Draft>>({});
   protected readonly error = signal<string | null>(null);
+  private seq = 0;
 
   ngOnInit(): void {
     void this.load(0);
   }
 
   async load(page: number): Promise<void> {
+    const n = ++this.seq;
     this.error.set(null);
     try {
       const res = await this.api.users(this.q, this.role, page);
+      if (n !== this.seq) return;
       this.drafts.set(Object.fromEntries(res.content.map((u) => [u.id, draftOf(u)])));
       this.data.set(res);
     } catch (e) {
-      this.error.set(problemMessage(e));
+      if (n === this.seq) this.error.set(problemMessage(e));
     }
   }
 

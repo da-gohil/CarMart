@@ -3,13 +3,14 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
 import { Page } from '../../core/models';
-import { formatPrice, label, problemMessage } from '../../core/format';
+import { formatDate, formatPrice, label, problemMessage } from '../../core/format';
 import { InquiryApi } from './inquiry-api';
-import { Agent, InquiryStatus, QueueItem, Scope, formatDate, statusClass } from './inquiry.models';
+import { Agent, InquiryStatus, QueueItem, Scope, statusClass } from './inquiry.models';
+import { StaffNav } from './staff-nav';
 
 @Component({
   selector: 'app-staff-inquiries',
-  imports: [RouterLink, FormsModule],
+  imports: [RouterLink, FormsModule, StaffNav],
   styles: `
     .toolbar { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; justify-content: space-between; margin-bottom: 1rem; }
     .tabs { display: flex; gap: .5rem; flex-wrap: wrap; }
@@ -19,6 +20,7 @@ import { Agent, InquiryStatus, QueueItem, Scope, formatDate, statusClass } from 
   `,
   template: `
     <section class="container page">
+      <app-staff-nav />
       <h1>Inquiries</h1>
       <div class="toolbar">
         <div class="tabs" role="group" aria-label="Which inquiries">
@@ -63,9 +65,9 @@ import { Agent, InquiryStatus, QueueItem, Scope, formatDate, statusClass } from 
                     <td>
                       @if (scope() === 'all' && i.status !== 'SOLD') {
                         <label class="sr-only" [for]="'assign-' + i.id">Assign inquiry {{ i.id }} to</label>
-                        <select [id]="'assign-' + i.id" [ngModel]="i.agentId" (ngModelChange)="assign(i, $event)" [disabled]="busyId() === i.id">
-                          <option [ngValue]="null" disabled>Unassigned</option>
-                          @for (a of agents(); track a.id) { <option [ngValue]="a.id">{{ a.fullName }}</option> }
+                        <select #sel [id]="'assign-' + i.id" (change)="assign(i, sel)" [disabled]="busyId() === i.id">
+                          <option value="" disabled [selected]="i.agentId == null">Unassigned</option>
+                          @for (a of agents(); track a.id) { <option [value]="a.id" [selected]="a.id === i.agentId">{{ a.fullName }}</option> }
                         </select>
                       } @else {
                         {{ i.agentName ?? 'Unassigned' }}
@@ -110,6 +112,7 @@ export class StaffInquiriesPage {
   protected readonly actionError = signal<string | null>(null);
   protected readonly notice = signal('');
   protected readonly busyId = signal<number | null>(null);
+  private seq = 0;
   protected readonly label = label;
   protected readonly formatPrice = formatPrice;
   protected readonly formatDate = formatDate;
@@ -139,15 +142,17 @@ export class StaffInquiriesPage {
   }
 
   async load(page: number): Promise<void> {
+    const n = ++this.seq;
     this.pageNo.set(page);
     this.loading.set(true);
     this.error.set(null);
     try {
-      this.data.set(await this.api.queue(this.scope(), this.status(), page));
+      const res = await this.api.queue(this.scope(), this.status(), page);
+      if (n === this.seq) this.data.set(res);
     } catch (e) {
-      this.error.set(problemMessage(e, 'Could not load inquiries.'));
+      if (n === this.seq) this.error.set(problemMessage(e, 'Could not load inquiries.'));
     } finally {
-      this.loading.set(false);
+      if (n === this.seq) this.loading.set(false);
     }
   }
 
@@ -155,20 +160,24 @@ export class StaffInquiriesPage {
     await this.act(i, () => this.api.claim(i.id), `You claimed the inquiry about the ${i.listingTitle}.`);
   }
 
-  async assign(i: QueueItem, agentId: number): Promise<void> {
+  async assign(i: QueueItem, sel: HTMLSelectElement): Promise<void> {
+    const agentId = Number(sel.value);
     const name = this.agents().find((a) => a.id === agentId)?.fullName ?? 'the agent';
-    await this.act(i, () => this.api.assign(i.id, agentId), `Assigned to ${name}.`);
+    // On failure the row may be reused unchanged, so put the select back by hand.
+    if (!(await this.act(i, () => this.api.assign(i.id, agentId), `Assigned to ${name}.`))) sel.value = String(i.agentId ?? '');
   }
 
-  private async act(i: QueueItem, call: () => Promise<unknown>, success: string): Promise<void> {
+  private async act(i: QueueItem, call: () => Promise<unknown>, success: string): Promise<boolean> {
     this.busyId.set(i.id);
     this.actionError.set(null);
     this.notice.set('');
     try {
       await call();
       this.notice.set(success);
+      return true;
     } catch (e) {
       this.actionError.set(problemMessage(e));
+      return false;
     } finally {
       this.busyId.set(null);
       await this.load(this.pageNo());

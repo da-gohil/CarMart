@@ -28,9 +28,9 @@ public class InquiryMailer {
     @TransactionalEventListener
     public void onCreated(InquiryEvents.Created e) {
         send(e.customerEmail(), "We received your inquiry about the " + e.listingTitle(),
-                "Hi " + e.customerName() + ",\n\nThanks for your interest in the " + e.listingTitle()
-                        + ". A CarMart sales agent will get back to you shortly.\n\nYour message:\n" + e.message()
-                        + "\n\nCarMart");
+                // No guest-supplied text here (name or message): this goes to an unverified address.
+                "Hello,\n\nThanks for your interest in the " + e.listingTitle()
+                        + ". A CarMart sales agent will get back to you shortly.\n\nCarMart");
         send(props.staffNotifyEmail(), "New inquiry #" + e.inquiryId() + ": " + e.listingTitle(),
                 "New inquiry from " + e.customerName() + " <" + e.customerEmail() + ">\n\n" + e.message()
                         + "\n\nOpen it: " + props.publicBaseUrl() + "/staff/inquiries/" + e.inquiryId());

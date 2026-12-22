@@ -1,7 +1,8 @@
 import { Component, inject, signal } from '@angular/core';
-import { formatPrice, label, problemMessage } from '../../core/format';
+import { formatMoney, formatPrice, label, problemMessage } from '../../core/format';
 import { InquiryApi } from '../staff/inquiry-api';
-import { Count, Stats, formatMoney } from '../staff/inquiry.models';
+import { Count, Stats } from '../staff/inquiry.models';
+import { AdminNav } from './admin-nav';
 
 /** Record → rows for the bar lists, largest first. */
 const rows = (r: Record<string, number>): Count[] =>
@@ -9,6 +10,7 @@ const rows = (r: Record<string, number>): Count[] =>
 
 @Component({
   selector: 'app-stats',
+  imports: [AdminNav],
   styles: `
     .cards { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); margin-bottom: 1.25rem; }
     .cards p { margin: 0; }
@@ -25,6 +27,7 @@ const rows = (r: Record<string, number>): Count[] =>
   `,
   template: `
     <section class="container page">
+      <app-admin-nav />
       <h1>Inventory stats</h1>
       @if (loading()) {
         <p class="state" role="status">Loading stats…</p>

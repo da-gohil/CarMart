@@ -1,7 +1,7 @@
 import { Component, computed, input, linkedSignal, signal } from '@angular/core';
+import { formatPrice } from '../../core/format';
 import { monthlyPayment } from './payment';
 
-const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
 const num = (e: Event) => Math.max(0, Number((e.target as HTMLInputElement).value) || 0);
 
 @Component({
@@ -17,12 +17,12 @@ const num = (e: Event) => Math.max(0, Number((e.target as HTMLInputElement).valu
         <div class="field"><label for="calc-apr">APR (%)</label>
           <input id="calc-apr" type="number" min="0" max="40" step="0.1" [value]="apr()" (input)="apr.set(num($event))"></div>
         <div class="field"><label for="calc-term">Term</label>
-          <select id="calc-term" [value]="term()" (change)="term.set(num($event))">
-            @for (t of terms; track t) { <option [value]="t">{{ t }} months</option> }
+          <select id="calc-term" (change)="term.set(num($event))">
+            @for (t of terms; track t) { <option [value]="t" [selected]="t === term()">{{ t }} months</option> }
           </select></div>
       </div>
       <p class="result" aria-live="polite">
-        <strong>{{ usd.format(payment()) }}</strong> / month
+        <strong>{{ formatPrice(payment()) }}</strong> / month
       </p>
       <p class="muted small">Estimate only: excludes taxes, title and fees. Your actual rate depends on your credit.</p>
     </section>
@@ -41,6 +41,6 @@ export class PaymentCalculator {
   protected readonly term = signal(60);
   protected readonly payment = computed(() => monthlyPayment(this.amount() - this.down(), this.apr(), this.term()));
   protected readonly terms = [36, 48, 60, 72];
-  protected readonly usd = usd;
+  protected readonly formatPrice = formatPrice;
   protected readonly num = num;
 }

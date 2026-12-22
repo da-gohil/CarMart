@@ -43,6 +43,12 @@ export class FavoritesService {
     }
   }
 
+  /** Removes from the Dream List and updates ids, so hearts elsewhere stay in sync. */
+  async remove(id: number): Promise<void> {
+    await firstValueFrom(this.http.delete(`/api/me/favorites/${id}`));
+    this.set(id, false);
+  }
+
   private set(id: number, on: boolean): void {
     const next = new Set(this.ids());
     if (on) next.add(id);

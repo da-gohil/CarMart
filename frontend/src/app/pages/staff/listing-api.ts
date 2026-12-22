@@ -23,6 +23,7 @@ export interface StaffListingRow {
   thumb: string | null;
   createdBy: string | null;
   updatedAt: string;
+  version: number;
 }
 
 /** Mirrors StaffListingView. */

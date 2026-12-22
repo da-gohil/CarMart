@@ -87,8 +87,9 @@ export class InquiryForm implements OnInit {
     if (this.form.invalid) return;
     this.busy.set(true);
     this.error.set(null);
+    const v = this.form.getRawValue();
     try {
-      await firstValueFrom(this.http.post(`/api/listings/${this.listingId()}/inquiries`, this.form.getRawValue()));
+      await firstValueFrom(this.http.post(`/api/listings/${this.listingId()}/inquiries`, { ...v, phone: v.phone.trim() || null }));
       this.sent.set(true);
     } catch (e) {
       const p = (e as { status?: number; error?: Problem }).error;

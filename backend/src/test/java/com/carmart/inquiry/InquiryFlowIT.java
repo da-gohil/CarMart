@@ -132,6 +132,8 @@ class InquiryFlowIT extends IntegrationTest {
         assertThat(as(admin).post("/api/staff/inquiries/" + inquiryId + "/sell", Map.of("salePrice", 29_000))
                 .getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
 
+        // Admins hand inquiries out via assign; they don't claim (commission is for agents).
+        assertThat(as(admin).post("/api/staff/inquiries/" + inquiryId + "/claim", null).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
         // First claim wins, the second is a conflict; the loser can no longer see or work it.
         assertThat(a1.post("/api/staff/inquiries/" + inquiryId + "/claim", null).getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(a2.post("/api/staff/inquiries/" + inquiryId + "/claim", null).getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
@@ -158,6 +160,8 @@ class InquiryFlowIT extends IntegrationTest {
 
         var detail = (Map<String, Object>) as(admin).get("/api/staff/inquiries/" + competing).getBody().get("summary");
         assertThat(detail).containsEntry("status", "CLOSED");
+        // A closed, unassigned inquiry can't be claimed.
+        assertThat(a2.post("/api/staff/inquiries/" + competing + "/claim", null).getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
         assertThat(http.getForObject("/api/listings/" + listingId, Map.class)).containsEntry("status", "SOLD");
         indexer.drain();
         var results = (List<Map<String, Object>>) http.getForObject("/api/listings?make=Inqmake&size=50", Map.class).get("content");
@@ -181,7 +185,7 @@ class InquiryFlowIT extends IntegrationTest {
 
         var adm = as(admin);
         assertThat(adm.get("/api/staff/inquiries?scope=all&status=NEW").getStatusCode()).isEqualTo(HttpStatus.OK);
-        var agents = http.getForEntity("/api/staff/agents", List.class);
+        var agents = http.getForEntity("/api/staff/agents", String.class);
         assertThat(agents.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
         long agentId = users.findByEmailIgnoreCase(agent).orElseThrow().getId();
         var assigned = adm.post("/api/admin/inquiries/" + inquiryId + "/assign", Map.of("agentId", agentId));

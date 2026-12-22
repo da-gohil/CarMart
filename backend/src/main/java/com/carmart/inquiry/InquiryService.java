@@ -90,9 +90,11 @@ public class InquiryService {
 
     @Transactional
     public InquiryDtos.Detail claim(long id, AppUserDetails me) {
+        // Commission is earned by agents; admins hand inquiries out with /api/admin/inquiries/{id}/assign.
+        if (me.role() != com.carmart.user.Role.AGENT) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only sales agents can claim inquiries");
         if (inquiries.claim(id, users.getReferenceById(me.id()), Instant.now()) == 0) {
             find(id);
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "This inquiry has already been claimed");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "This inquiry has already been claimed or is closed");
         }
         return detail(id, me);
     }

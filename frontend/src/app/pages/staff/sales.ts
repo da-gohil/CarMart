@@ -1,12 +1,13 @@
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { formatPrice, problemMessage } from '../../core/format';
+import { formatDate, formatMoney, formatPrice, problemMessage } from '../../core/format';
 import { InquiryApi } from './inquiry-api';
-import { MySales, formatDate, formatMoney, formatRate } from './inquiry.models';
+import { MySales, formatRate } from './inquiry.models';
+import { StaffNav } from './staff-nav';
 
 @Component({
   selector: 'app-sales',
-  imports: [RouterLink],
+  imports: [RouterLink, StaffNav],
   styles: `
     .cards { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); margin-bottom: 1.25rem; }
     .cards .panel p { margin: 0; }
@@ -16,6 +17,7 @@ import { MySales, formatDate, formatMoney, formatRate } from './inquiry.models';
   `,
   template: `
     <section class="container page">
+      <app-staff-nav />
       <h1>My sales</h1>
       @if (loading()) {
         <p class="state" role="status">Loading your sales…</p>

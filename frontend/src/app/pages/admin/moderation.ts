@@ -17,8 +17,8 @@ import { AdminNav } from './admin-nav';
       <div class="filters">
         <div class="field">
           <label for="status">Status</label>
-          <select id="status" [value]="status()" (change)="setStatus($any($event.target).value)">
-            @for (s of statuses; track s) { <option [value]="s">{{ label(s) }}</option> }
+          <select id="status" (change)="setStatus($any($event.target).value)">
+            @for (s of statuses; track s) { <option [value]="s" [selected]="s === status()">{{ label(s) }}</option> }
           </select>
         </div>
       </div>
@@ -110,6 +110,7 @@ export class ModerationPage implements OnInit {
   protected readonly rejecting = signal<number | null>(null);
   protected readonly reasonError = signal<string | null>(null);
   protected reason = '';
+  private seq = 0;
 
   ngOnInit(): void {
     void this.load(0);
@@ -121,11 +122,13 @@ export class ModerationPage implements OnInit {
   }
 
   async load(page: number): Promise<void> {
+    const n = ++this.seq;
     this.error.set(null);
     try {
-      this.data.set(await this.api.queue(this.status(), page));
+      const res = await this.api.queue(this.status(), page);
+      if (n === this.seq) this.data.set(res);
     } catch (e) {
-      this.error.set(problemMessage(e));
+      if (n === this.seq) this.error.set(problemMessage(e));
     }
   }
 
@@ -146,7 +149,7 @@ export class ModerationPage implements OnInit {
 
   act(row: StaffListingRow, action: 'approve' | 'reserve' | 'publish' | 'remove'): Promise<void> {
     const calls = {
-      approve: () => this.api.approve(row.id),
+      approve: () => this.api.approve(row.id, row.version),
       reserve: () => this.api.setStatus(row.id, 'RESERVED'),
       publish: () => this.api.setStatus(row.id, 'PUBLISHED'),
       remove: () => this.api.remove(row.id),
@@ -163,6 +166,8 @@ export class ModerationPage implements OnInit {
       this.notice.set(`${row.title} ${done}.`);
       await this.load(this.data()?.page ?? 0);
     } catch (e) {
+      // 409: the listing changed since this queue loaded; show the fresh copy (load clears error, so set it after).
+      if ((e as { status?: number }).status === 409) await this.load(this.data()?.page ?? 0);
       this.error.set(problemMessage(e));
     } finally {
       this.busy.set(false);

@@ -93,10 +93,11 @@ public class ListingAdminService {
         var r = images.process(upload);
         String base = "listings/" + id + "/" + UUID.randomUUID();
         List<String> keys = List.of(base + "-thumb.jpg", base + "-large.jpg");
+        onRollback(() -> storage.delete(keys)); // registered first: a failed second put must not orphan the first
         storage.put(keys.get(0), r.thumb(), "image/jpeg");
         storage.put(keys.get(1), r.large(), "image/jpeg");
-        onRollback(() -> storage.delete(keys));
         l.addPhoto(keys.get(0), keys.get(1));
+        if (!me.isAdmin()) l.transitionTo(ListingStatus.PENDING); // new photos are re-moderated like any agent edit
         l.touch();
         listings.saveAndFlush(l);
         changed(l);
@@ -127,8 +128,11 @@ public class ListingAdminService {
     }
 
     @Transactional
-    public StaffListingView approve(long id) {
+    public StaffListingView approve(long id, int reviewedVersion) {
         var l = load(id);
+        if (l.getVersion() != reviewedVersion) {
+            throw new OptimisticLockingFailureException("The listing changed after you opened it; reload and review again");
+        }
         if (l.getStatus() != ListingStatus.PENDING) throw new ResponseStatusException(HttpStatus.CONFLICT, "Only pending listings can be approved");
         l.transitionTo(ListingStatus.PUBLISHED);
         return saved(l);
@@ -173,11 +177,13 @@ public class ListingAdminService {
         return listings.findWithPhotos(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Listing not found"));
     }
 
-    /** Agents may change only their own listings, and not once sold or removed. */
+    /** Agents may change only their own listings, and not once reserved, sold or removed. */
     Listing editable(long id, AppUserDetails me) {
         var l = load(id);
         checkOwner(l, me);
-        if (!me.isAdmin() && (l.getStatus() == ListingStatus.SOLD || l.getStatus() == ListingStatus.REMOVED)) {
+        // RESERVED too: re-moderation would hide a car a customer has reserved and later re-list it as available.
+        if (!me.isAdmin() && (l.getStatus() == ListingStatus.SOLD || l.getStatus() == ListingStatus.REMOVED
+                || l.getStatus() == ListingStatus.RESERVED)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "A " + l.getStatus() + " listing can no longer be edited");
         }
         return l;

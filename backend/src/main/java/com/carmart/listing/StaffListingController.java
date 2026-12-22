@@ -57,8 +57,14 @@ public class StaffListingController {
     @PostMapping(path = "/{id}/photos", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @Operation(summary = "Upload a JPEG or PNG photo (max 20 per listing)")
     public StaffListingView addPhoto(@PathVariable long id, @RequestParam("file") MultipartFile file,
-                                     @AuthenticationPrincipal AppUserDetails me) throws IOException {
-        return service.addPhoto(id, file.getBytes(), me);
+                                     @AuthenticationPrincipal AppUserDetails me) {
+        byte[] bytes;
+        try {
+            bytes = file.getBytes();
+        } catch (IOException e) {
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.BAD_REQUEST, "The upload could not be read");
+        }
+        return service.addPhoto(id, bytes, me);
     }
 
     @DeleteMapping("/{id}/photos/{photoId}")

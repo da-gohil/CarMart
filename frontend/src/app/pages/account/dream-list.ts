@@ -2,6 +2,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { formatMiles, formatPrice, problemMessage } from '../../core/format';
 import { ListingCard } from '../../core/models';
+import { FavoritesService } from '../../shared/favorites.service';
 import { AccountApi } from './account-api';
 import { AccountNav } from './account-nav';
 
@@ -73,6 +74,7 @@ import { AccountNav } from './account-nav';
 })
 export class DreamListPage implements OnInit {
   private readonly api = inject(AccountApi);
+  private readonly favorites = inject(FavoritesService);
   protected readonly formatPrice = formatPrice;
   protected readonly formatMiles = formatMiles;
   protected readonly cars = signal<ListingCard[] | null>(null);
@@ -100,7 +102,7 @@ export class DreamListPage implements OnInit {
   async remove(car: ListingCard): Promise<void> {
     this.busy.set(car.id);
     try {
-      await this.api.removeFavorite(car.id);
+      await this.favorites.remove(car.id);
       this.cars.update((list) => list?.filter((c) => c.id !== car.id) ?? null);
       this.status.set(`${car.title} removed from your dream list.`);
     } catch (e) {

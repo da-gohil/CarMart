@@ -33,8 +33,11 @@ export class AuthService {
   }
 
   async logout(): Promise<void> {
-    await firstValueFrom(this.http.post('/api/auth/logout', {}));
-    this.user.set(null);
+    try {
+      await firstValueFrom(this.http.post('/api/auth/logout', {}));
+    } finally {
+      this.user.set(null);
+    }
   }
 
   hasRole(...roles: Role[]): boolean {

@@ -37,7 +37,7 @@ const CHIP_GROUPS: { key: MultiKey; title: string }[] = [
         </p>
       </div>
 
-      <form class="search" role="search" (submit)="$event.preventDefault(); setText('q', q.value, 0)">
+      <form class="search" role="search" (submit)="$event.preventDefault(); setText('q', q.value.trim(), 0)">
         <label class="sr-only" for="q">Search by make, model or keyword</label>
         <input id="q" #q type="search" [value]="c.q" placeholder="Search make, model or keyword"
                (input)="setText('q', q.value)">
@@ -51,8 +51,8 @@ const CHIP_GROUPS: { key: MultiKey; title: string }[] = [
         }
         <div class="sort">
           <label for="sort">Sort by</label>
-          <select id="sort" [value]="c.sort" (change)="go(withChange(c, { sort: $any($event.target).value }))">
-            @for (s of sorts; track s.value) { <option [value]="s.value">{{ s.label }}</option> }
+          <select id="sort" (change)="go(withChange(c, { sort: $any($event.target).value }))">
+            @for (s of sorts; track s.value) { <option [value]="s.value" [selected]="s.value === c.sort">{{ s.label }}</option> }
           </select>
         </div>
         <button class="btn btn-sm" type="button" (click)="saveSearch()" [disabled]="saving()">Save this search</button>
@@ -98,6 +98,7 @@ const CHIP_GROUPS: { key: MultiKey; title: string }[] = [
                 <h2>No cars match your search</h2>
                 <p>Try removing a filter or searching for something broader.</p>
                 <button class="btn btn-primary" type="button" (click)="go(clearFilters(c))">Clear filters</button>
+                @if (c.page > 1) { <button class="btn" type="button" (click)="go(withChange(c, {}))">Go to page 1</button> }
               </div>
             }
           }
@@ -173,9 +174,9 @@ const CHIP_GROUPS: { key: MultiKey; title: string }[] = [
       </div>
       <div class="field">
         <label for="state">State</label>
-        <select id="state" [value]="c.state" (change)="go(withChange(c, { state: $any($event.target).value }))">
-          <option value="">Any state</option>
-          @for (s of states; track s[0]) { <option [value]="s[0]">{{ s[1] }}</option> }
+        <select id="state" (change)="go(withChange(c, { state: $any($event.target).value }))">
+          <option value="" [selected]="!c.state">Any state</option>
+          @for (s of states; track s[0]) { <option [value]="s[0]" [selected]="s[0] === c.state">{{ s[1] }}</option> }
         </select>
       </div>
     </ng-template>
@@ -238,7 +239,8 @@ export class BrowsePage {
   }
 
   setText(key: 'q', value: string, delay = 400): void {
-    this.debounce(key, delay, () => this.go(withChange(this.criteria(), { [key]: value.trim() })));
+    // Not trimmed here: the URL feeds the input back, and trimming mid-typing eats the space ("honda " → "honda").
+    this.debounce(key, delay, () => this.go(withChange(this.criteria(), { [key]: value })));
   }
 
   setNumber(key: NumberKey, e: Event): void {
@@ -257,7 +259,10 @@ export class BrowsePage {
   }
 
   async saveSearch(): Promise<void> {
-    const query = this.router.url.split('?')[1] ?? '';
+    const c = this.criteria();
+    // Criteria, not the current page: a saved search always opens on page 1.
+    const tree = this.router.createUrlTree(['/cars'], { queryParams: toParams({ ...c, q: c.q.trim(), page: 1 }) });
+    const query = this.router.serializeUrl(tree).split('?')[1] ?? '';
     if (!this.auth.loggedIn()) {
       await this.router.navigate(['/login'], { queryParams: { returnUrl: this.router.url } });
       return;

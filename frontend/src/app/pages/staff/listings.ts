@@ -19,9 +19,9 @@ import { StaffNav } from './staff-nav';
       <div class="filters">
         <div class="field">
           <label for="status">Status</label>
-          <select id="status" [value]="status()" (change)="setStatus($any($event.target).value)">
-            <option value="">All statuses</option>
-            @for (s of statuses; track s) { <option [value]="s">{{ label(s) }}</option> }
+          <select id="status" (change)="setStatus($any($event.target).value)">
+            <option value="" [selected]="!status()">All statuses</option>
+            @for (s of statuses; track s) { <option [value]="s" [selected]="s === status()">{{ label(s) }}</option> }
           </select>
         </div>
         @if (auth.isAdmin()) {
@@ -84,6 +84,7 @@ export class StaffListingsPage implements OnInit {
   protected readonly mine = signal(false);
   protected readonly data = signal<Page<StaffListingRow> | null>(null);
   protected readonly error = signal<string | null>(null);
+  private seq = 0;
 
   ngOnInit(): void {
     void this.load(0);
@@ -100,11 +101,13 @@ export class StaffListingsPage implements OnInit {
   }
 
   async load(page: number): Promise<void> {
+    const n = ++this.seq;
     this.error.set(null);
     try {
-      this.data.set(await this.api.list(this.status(), page, this.mine()));
+      const res = await this.api.list(this.status(), page, this.mine());
+      if (n === this.seq) this.data.set(res);
     } catch (e) {
-      this.error.set(problemMessage(e));
+      if (n === this.seq) this.error.set(problemMessage(e));
     }
   }
 }

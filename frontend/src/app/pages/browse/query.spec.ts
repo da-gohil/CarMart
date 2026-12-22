@@ -23,6 +23,15 @@ describe('browse query mapping', () => {
     expect(toApiParams(c)).toEqual({ make: ['BMW'], page: 1, size: 24 });
   });
 
+  it('keeps the typed keyword in the URL but trims it for the API', () => {
+    const c = fromParams(convertToParamMap({ q: 'honda ' }));
+    expect(c.q).toBe('honda ');
+    expect(toParams(c)).toEqual({ q: 'honda ' });
+    expect(toApiParams(c)).toEqual({ q: 'honda', page: 0, size: 24 });
+    expect(toApiParams({ ...emptyCriteria(), q: '   ' })).toEqual({ page: 0, size: 24 });
+    expect(activeFilters({ ...emptyCriteria(), q: '  ' })).toEqual([]);
+  });
+
   it('resets to page 1 when a filter or the sort changes', () => {
     const c = { ...emptyCriteria(), page: 4 };
     expect(toggle(c, 'fuel', 'ELECTRIC')).toMatchObject({ fuel: ['ELECTRIC'], page: 1 });

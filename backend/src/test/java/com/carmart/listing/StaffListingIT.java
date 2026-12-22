@@ -59,7 +59,11 @@ class StaffListingIT extends IntegrationTest {
         assertThat(searchCount()).isZero();
         assertThat(http.getForEntity("/api/listings/" + id, Map.class).getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
 
-        var approved = admin.call(HttpMethod.POST, "/api/admin/listings/" + id + "/approve", null);
+        int reviewed = (Integer) created.getBody().get("version");
+        // Approving a version the admin didn't see is refused.
+        assertThat(admin.call(HttpMethod.POST, "/api/admin/listings/" + id + "/approve", Map.of("version", reviewed + 1))
+                .getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+        var approved = admin.call(HttpMethod.POST, "/api/admin/listings/" + id + "/approve", Map.of("version", reviewed));
         assertThat(listing(approved.getBody())).containsEntry("status", "PUBLISHED");
         assertThat(searchCount()).isEqualTo(1);
 
@@ -79,6 +83,26 @@ class StaffListingIT extends IntegrationTest {
         var queue = admin.call(HttpMethod.GET, "/api/admin/listings?status=PENDING&size=50", null);
         assertThat(queue.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(agent.call(HttpMethod.GET, "/api/admin/listings", null).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+        // Unfiltered staff table (both optional filters null) works for admins.
+        assertThat(admin.call(HttpMethod.GET, "/api/staff/listings", null).getStatusCode()).isEqualTo(HttpStatus.OK);
+    }
+
+    @Test
+    void agentPhotoOnPublishedListingIsReModeratedAndReservedCarsAreLocked() throws Exception {
+        var created = agent.call(HttpMethod.POST, "/api/staff/listings", form(null));
+        long id = id(created.getBody());
+        var approved = admin.call(HttpMethod.POST, "/api/admin/listings/" + id + "/approve",
+                Map.of("version", created.getBody().get("version")));
+        assertThat(listing(approved.getBody())).containsEntry("status", "PUBLISHED");
+
+        var res = agent.exchange(HttpMethod.POST, "/api/staff/listings/" + id + "/photos", multipart(png(), "car.png"),
+                MediaType.MULTIPART_FORM_DATA, Map.class);
+        assertThat(listing(res.getBody())).containsEntry("status", "PENDING");
+
+        var again = admin.call(HttpMethod.POST, "/api/admin/listings/" + id + "/approve", Map.of("version", res.getBody().get("version")));
+        admin.call(HttpMethod.POST, "/api/admin/listings/" + id + "/status", Map.of("status", "RESERVED"));
+        var edit = form(((Integer) again.getBody().get("version")) + 1);
+        assertThat(agent.call(HttpMethod.PUT, "/api/staff/listings/" + id, edit).getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
     }
 
     @Test

@@ -23,8 +23,9 @@ export class AdminApi {
   queue(status: string, page: number): Promise<Page<StaffListingRow>> {
     return firstValueFrom(this.http.get<Page<StaffListingRow>>('/api/admin/listings', { params: { status, page, size: 20 } }));
   }
-  approve(id: number): Promise<StaffListingView> {
-    return firstValueFrom(this.http.post<StaffListingView>(`/api/admin/listings/${id}/approve`, null));
+  /** version: the listing version the admin reviewed; the API answers 409 if it changed since. */
+  approve(id: number, version: number): Promise<StaffListingView> {
+    return firstValueFrom(this.http.post<StaffListingView>(`/api/admin/listings/${id}/approve`, { version }));
   }
   reject(id: number, reason: string): Promise<StaffListingView> {
     return firstValueFrom(this.http.post<StaffListingView>(`/api/admin/listings/${id}/reject`, { reason }));

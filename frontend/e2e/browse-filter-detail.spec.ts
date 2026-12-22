@@ -35,3 +35,8 @@ test('browse → filter → detail', async ({ page }) => {
   // The inquiry endpoint may not exist in every environment: only check the form is ready.
   await expect(page.getByLabel('Message')).toHaveValue(new RegExp(`interested in the ${title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
 });
+
+test('sort from the URL is shown in the select', async ({ page }) => {
+  await page.goto('/cars?sort=price_asc');
+  await expect(page.getByLabel('Sort by')).toHaveValue('price_asc');
+});
