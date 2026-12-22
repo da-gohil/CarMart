@@ -56,7 +56,7 @@ export function specRows(d: ListingDetail): [string, string][] {
         </section>
       } @else if (listing.value(); as d) {
         <nav aria-label="Breadcrumb" class="crumbs muted"><a routerLink="/cars">Browse cars</a> › {{ d.make }}</nav>
-        <article class="layout">
+        <article class="layout" [class.sold]="d.status === 'SOLD'">
           <div class="main">
             <app-gallery [photos]="d.photos" [title]="d.title" />
 
@@ -104,10 +104,12 @@ export function specRows(d: ListingDetail): [string, string][] {
             }
           </div>
 
-          <aside class="side">
-            @if (d.status !== 'SOLD') { <app-inquiry-form [listingId]="d.id" [carTitle]="d.title" /> }
-            @if (d.price != null && d.status !== 'SOLD') { <app-payment-calculator [price]="d.price" /> }
-          </aside>
+          @if (d.status !== 'SOLD') {
+            <aside class="side">
+              <app-inquiry-form [listingId]="d.id" [carTitle]="d.title" />
+              @if (d.price != null) { <app-payment-calculator [price]="d.price" /> }
+            </aside>
+          }
         </article>
 
         @if (similar.hasValue() && similar.value().length) {

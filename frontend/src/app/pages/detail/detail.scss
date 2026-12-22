@@ -17,4 +17,5 @@
 .grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); list-style: none; padding: 0; margin: 0; }
 @media (min-width: 1024px) {
   .layout { grid-template-columns: minmax(0, 1fr) 380px; }
+  .layout.sold { grid-template-columns: minmax(0, 1fr); }
 }
