@@ -25,4 +25,8 @@ public interface ListingRepository extends JpaRepository<Listing, Long> {
     Page<Listing> findByStatus(ListingStatus status, Pageable pageable);
 
     Page<Listing> findByCreatedById(Long userId, Pageable pageable);
+
+    /** Staff tables: both filters optional. */
+    @Query("select l from Listing l where (:status is null or l.status = :status) and (:userId is null or l.createdBy.id = :userId)")
+    Page<Listing> findForStaff(ListingStatus status, Long userId, Pageable pageable);
 }

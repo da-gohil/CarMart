@@ -1,0 +1,10 @@
+// Shared by the staff listings table and the admin moderation/users tables.
+.head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+.filters { display: flex; flex-wrap: wrap; gap: 1rem; align-items: end; margin-bottom: 1rem;
+  .field { margin: 0; min-width: 200px; } }
+.check { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; font-weight: 600;
+  input { width: auto; min-height: 0; } }
+.reason { margin: .25rem 0 0; color: var(--accent); font-size: .85rem; }
+.actions { display: flex; flex-wrap: wrap; gap: .4rem; }
+.pager { display: flex; gap: 1rem; align-items: center; justify-content: center; margin-top: 1.5rem; }
+.thumb { width: 96px; height: 60px; object-fit: cover; border-radius: 6px; background: #e9eaee; }

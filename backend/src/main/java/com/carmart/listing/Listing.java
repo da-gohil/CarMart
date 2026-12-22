@@ -160,5 +160,6 @@ public class Listing {
     public Instant getPublishedAt() { return publishedAt; }
     public Instant getCreatedAt() { return createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }
+    public int getVersion() { return version; }
     public List<ListingPhoto> getPhotos() { return photos; }
 }
