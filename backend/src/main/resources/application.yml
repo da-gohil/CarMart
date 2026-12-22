@@ -65,6 +65,9 @@ logging:
       console: ${LOG_FORMAT:ecs}
 
 management:
+  health:
+    mail:
+      enabled: false  # mail is sent async after commit; an SMTP outage must not mark the API unhealthy
   endpoints:
     web:
       exposure:
