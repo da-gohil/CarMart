@@ -70,8 +70,10 @@ export function specRows(d: ListingDetail): [string, string][] {
               <p class="muted">{{ miles(d.mileage) }} · {{ d.city }}, {{ d.state }}</p>
               <div class="actions">
                 <app-favorite-button [listingId]="d.id" [title]="d.title" />
+                @if (d.status !== 'SOLD' || compare.has(d.id)) {
                 <button class="btn" type="button" [attr.aria-pressed]="compare.has(d.id)" (click)="toggleCompare(d.id)">
                   {{ compare.has(d.id) ? 'Remove from compare' : 'Add to compare' }}</button>
+                }
                 @if (compare.ids().length) { <a class="btn btn-sm" routerLink="/compare">Compare ({{ compare.ids().length }})</a> }
               </div>
               <p class="muted" role="status">{{ compareMsg() }}</p>
@@ -104,7 +106,7 @@ export function specRows(d: ListingDetail): [string, string][] {
 
           <aside class="side">
             @if (d.status !== 'SOLD') { <app-inquiry-form [listingId]="d.id" [carTitle]="d.title" /> }
-            @if (d.price != null) { <app-payment-calculator [price]="d.price" /> }
+            @if (d.price != null && d.status !== 'SOLD') { <app-payment-calculator [price]="d.price" /> }
           </aside>
         </article>
 
