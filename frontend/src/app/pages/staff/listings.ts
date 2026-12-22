@@ -52,10 +52,10 @@ import { StaffNav } from './staff-nav';
                   <td>{{ formatPrice(row.price) }}</td>
                   <td>{{ row.photoCount }}</td>
                   <td>{{ formatDate(row.updatedAt) }}</td>
-                  <td class="actions">
+                  <td><div class="actions">
                     <a class="btn btn-sm" [routerLink]="['/staff/listings', row.id, 'edit']">Edit <span class="sr-only">{{ row.title }}</span></a>
                     <a class="btn btn-sm" [routerLink]="['/cars', row.id]">View <span class="sr-only">{{ row.title }}</span></a>
-                  </td>
+                  </div></td>
                 </tr>
               }
             </tbody>
