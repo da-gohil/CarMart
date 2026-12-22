@@ -1,0 +1,20 @@
+.crumbs { margin-bottom: .75rem; font-size: .9rem; }
+.layout { display: grid; gap: 1.5rem; }
+.main { display: grid; gap: 1.25rem; min-width: 0; }
+.side { display: grid; gap: 1rem; align-content: start; }
+.headline h1 { font-size: clamp(1.4rem, 3.5vw, 2rem); margin-top: .4rem; }
+.badges { display: flex; gap: .3rem; }
+.price { font-size: 1.8rem; font-weight: 800; margin: 0; }
+.headline p { margin: .2rem 0; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .75rem; }
+.specs { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: .5rem; margin: 0;
+  div { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: .55rem .75rem; }
+  dt { font-size: .8rem; color: var(--muted); }
+  dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; } }
+.features { columns: 2 200px; padding-left: 1.2rem; margin: 0; }
+.desc { white-space: pre-line; margin: 0; }
+.similar { margin-top: 2.5rem; }
+.grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); list-style: none; padding: 0; margin: 0; }
+@media (min-width: 1024px) {
+  .layout { grid-template-columns: minmax(0, 1fr) 380px; }
+}
